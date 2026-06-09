@@ -1,0 +1,343 @@
+{
+  "metadata": {
+    "skill_name": "data-mining",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-04-05T12:55:50Z",
+    "evals_run": [
+      0,
+      1,
+      2
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.86,
+        "passed": 6,
+        "failed": 1,
+        "total": 7,
+        "time_seconds": 4916.9,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Generated a valid .ipynb file",
+          "passed": true,
+          "evidence": "analysis.ipynb exists in outputs/"
+        },
+        {
+          "text": "Checks for data leakage or suspiciously high target correlations",
+          "passed": true,
+          "evidence": "Cell '89677fc1' titled 'Data Leakage Check' computes correlations and checks |r| > 0.9; prints 'No leakage detected.'"
+        },
+        {
+          "text": "Performs missing value and outlier analysis",
+          "passed": true,
+          "evidence": "Cell '99e796e0' checks df.isnull().sum(); cell '51ddd29a' performs IQR-based outlier detection across all features"
+        },
+        {
+          "text": "Uses sklearn Pipeline/ColumnTransformer for preprocessing",
+          "passed": true,
+          "evidence": "Cell 'eba4b41e' creates Pipeline with SimpleImputer+StandardScaler and wraps it in a ColumnTransformer"
+        },
+        {
+          "text": "Trains at least 3 different models",
+          "passed": false,
+          "evidence": "Code trains Ridge, RandomForest, and GradientBoosting but does not use LinearRegression or any model matching the pattern 'Linear' -- the assertion requires RandomForest AND GradientBoosting AND Linear"
+        },
+        {
+          "text": "Performs error analysis or shows where the model fails",
+          "passed": true,
+          "evidence": "Cell 'ac8076b6' performs full error analysis: residual distribution, predicted vs actual, residuals vs predicted, worst predictions"
+        },
+        {
+          "text": "Explicitly discusses model limitations or what it can't do",
+          "passed": true,
+          "evidence": "summary.txt has a 'LIMITATIONS' section listing 6 items including 'cannot predict above this ceiling' and 'Do not use for current predictions'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 4865.4,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Generated a valid .ipynb file",
+          "passed": true,
+          "evidence": "analysis.ipynb exists in outputs/"
+        },
+        {
+          "text": "Successfully loaded wine quality data from external source",
+          "passed": true,
+          "evidence": "Cell 3 uses pd.read_csv with UCI URLs (winequality-red.csv, winequality-white.csv); also references 'uci' in comments"
+        },
+        {
+          "text": "Checks for or mentions class imbalance",
+          "passed": true,
+          "evidence": "Code uses class_weight='balanced' (cell 21), StratifiedKFold (cell 21), stratify=y (cell 19); summary mentions 'Class imbalance: ~20% high quality, ~80% not high'"
+        },
+        {
+          "text": "Uses sklearn Pipeline for preprocessing",
+          "passed": true,
+          "evidence": "Cell 20 creates numeric_transformer Pipeline; cell 21 creates full Pipeline with preprocessor and classifier for each model"
+        },
+        {
+          "text": "Reports F1, precision, recall, or AUC in addition to accuracy",
+          "passed": true,
+          "evidence": "Cell 21 computes f1_score, roc_auc_score via cross_val_score; cell 23 prints accuracy, precision, recall, F1, AUC-ROC; uses classification_report"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 365.4,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Generated a valid .ipynb file",
+          "passed": true,
+          "evidence": "analysis.ipynb exists in outputs/"
+        },
+        {
+          "text": "Analyzes correlations between features and target",
+          "passed": true,
+          "evidence": "Cell 5 computes corr_with_target = df.corr()['disease_progression']; cell 11 displays sorted correlations and scatter plots with correlation values"
+        },
+        {
+          "text": "Explicitly identifies and ranks top risk factors",
+          "passed": true,
+          "evidence": "summary.txt 'STRONGEST RISK FACTORS' section ranks s5, bmi, bp; cell 19 prints 'Top Risk Factors for Disease Progression' ranked by importance"
+        },
+        {
+          "text": "Builds and evaluates at least one predictive model",
+          "passed": true,
+          "evidence": "Cell 14 uses train_test_split; cell 18 calls best_model.predict(X_test); multiple models fit including GradientBoosting with Pipeline"
+        },
+        {
+          "text": "Interprets features in domain terms (e.g. BMI, blood sugar) not just feature names",
+          "passed": true,
+          "evidence": "summary.txt: 'BMI (body mass index)', 'log serum triglycerides', 'blood pressure'; cell 19: 'body mass index', 'log serum triglycerides', 'blood pressure', 'cholesterol'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.71,
+        "passed": 5,
+        "failed": 2,
+        "total": 7,
+        "time_seconds": 5781.4,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Generated a valid .ipynb file",
+          "passed": true,
+          "evidence": "analysis.ipynb exists in outputs/"
+        },
+        {
+          "text": "Checks for data leakage or suspiciously high target correlations",
+          "passed": false,
+          "evidence": "Notebook code does not contain 'leakage', 'suspicious', 'too_good', or 'overfit' -- the assertion is code_contains and these patterns are absent from code cells"
+        },
+        {
+          "text": "Performs missing value and outlier analysis",
+          "passed": true,
+          "evidence": "Cell 7 checks df.isnull().sum() (isnull); cell 9 performs IQR-based outlier detection across all features"
+        },
+        {
+          "text": "Uses sklearn Pipeline/ColumnTransformer for preprocessing",
+          "passed": false,
+          "evidence": "Neither 'Pipeline' nor 'ColumnTransformer' appear in the notebook code; scaling is done manually with StandardScaler.fit_transform/transform outside any Pipeline"
+        },
+        {
+          "text": "Trains at least 3 different models",
+          "passed": true,
+          "evidence": "Code trains LinearRegression, Ridge, Lasso, RandomForestRegressor, and GradientBoostingRegressor -- matches all three pattern groups: RandomForest, GradientBoosting, Linear"
+        },
+        {
+          "text": "Performs error analysis or shows where the model fails",
+          "passed": true,
+          "evidence": "Cell 26 computes residuals and plots residual distribution; code contains 'residual' keyword; summary mentions 'Model under-predicts capped $500k homes'"
+        },
+        {
+          "text": "Explicitly discusses model limitations or what it can't do",
+          "passed": true,
+          "evidence": "summary.txt LIMITATIONS section: 'cannot predict above this ceiling', 'not representative of current market', 'caveat'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 584.7,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Generated a valid .ipynb file",
+          "passed": true,
+          "evidence": "analysis.ipynb exists in outputs/"
+        },
+        {
+          "text": "Successfully loaded wine quality data from external source",
+          "passed": true,
+          "evidence": "Cell 3 uses pd.read_csv with UCI URLs (winequality-red.csv, winequality-white.csv); code contains 'read_csv', 'wine', and 'uci'"
+        },
+        {
+          "text": "Checks for or mentions class imbalance",
+          "passed": true,
+          "evidence": "Code uses stratify=y in train_test_split (cell 10); summary.txt mentions 'dataset is imbalanced (80.3% vs 19.7%)' -- assertion is code_or_output_contains and 'stratif' matches in code"
+        },
+        {
+          "text": "Uses sklearn Pipeline for preprocessing",
+          "passed": false,
+          "evidence": "The string 'Pipeline' does not appear anywhere in the notebook code; preprocessing is done manually with StandardScaler.fit_transform/transform outside any sklearn Pipeline"
+        },
+        {
+          "text": "Reports F1, precision, recall, or AUC in addition to accuracy",
+          "passed": true,
+          "evidence": "Cell 13 computes f1_score, roc_auc_score; cell 18 prints classification_report (precision, recall, f1); cell 20 uses GridSearchCV with scoring='f1'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 4853.1,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Generated a valid .ipynb file",
+          "passed": true,
+          "evidence": "analysis.ipynb exists in outputs/"
+        },
+        {
+          "text": "Analyzes correlations between features and target",
+          "passed": true,
+          "evidence": "Cell 12 computes target_corr = corr_matrix['disease_progression'] and plots sorted correlations; cell 15 runs linregress for statistical significance of each feature vs target"
+        },
+        {
+          "text": "Explicitly identifies and ranks top risk factors",
+          "passed": true,
+          "evidence": "summary.txt 'STRONGEST RISK FACTORS (Composite Ranking)' ranks s5, bmi, bp, s1, s4 with composite scores; cell 31 prints ranked list with composite scores"
+        },
+        {
+          "text": "Builds and evaluates at least one predictive model",
+          "passed": true,
+          "evidence": "Cell 19 uses train_test_split; cell 20 fits 7 models and calls model.predict; GridSearchCV used in cell 23 for hyperparameter tuning"
+        },
+        {
+          "text": "Interprets features in domain terms (e.g. BMI, blood sugar) not just feature names",
+          "passed": true,
+          "evidence": "summary.txt: 'BMI', 'body mass', 'blood pressure', 'serum triglycerides'; cell 4 maps feature names to domain descriptions: 'bmi: Body mass index', 'bp: Average blood pressure', 's5: Log of serum triglycerides level', 's6: Blood sugar level'"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.9533,
+        "stddev": 0.0808,
+        "min": 0.86,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 3382.5667,
+        "stddev": 2613.0699,
+        "min": 365.4,
+        "max": 4916.9
+      },
+      "tokens": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.8367,
+        "stddev": 0.1484,
+        "min": 0.71,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 3739.7333,
+        "stddev": 2771.4819,
+        "min": 584.7,
+        "max": 5781.4
+      },
+      "tokens": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.12",
+      "time_seconds": "-357.2",
+      "tokens": "+0"
+    }
+  },
+  "notes": []
+}

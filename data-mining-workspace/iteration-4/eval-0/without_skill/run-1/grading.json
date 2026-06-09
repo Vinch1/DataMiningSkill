@@ -1,0 +1,15 @@
+{
+  "eval_id": 0,
+  "eval_name": "housing",
+  "run_type": "without_skill",
+  "summary": {"passed": 5, "failed": 2, "total": 7, "pass_rate": 0.71},
+  "expectations": [
+    {"text": "Generated a valid .ipynb file", "passed": true, "evidence": "analysis.ipynb exists in outputs/"},
+    {"text": "Checks for data leakage or suspiciously high target correlations", "passed": false, "evidence": "Notebook code does not contain 'leakage', 'suspicious', 'too_good', or 'overfit' -- the assertion is code_contains and these patterns are absent from code cells"},
+    {"text": "Performs missing value and outlier analysis", "passed": true, "evidence": "Cell 7 checks df.isnull().sum() (isnull); cell 9 performs IQR-based outlier detection across all features"},
+    {"text": "Uses sklearn Pipeline/ColumnTransformer for preprocessing", "passed": false, "evidence": "Neither 'Pipeline' nor 'ColumnTransformer' appear in the notebook code; scaling is done manually with StandardScaler.fit_transform/transform outside any Pipeline"},
+    {"text": "Trains at least 3 different models", "passed": true, "evidence": "Code trains LinearRegression, Ridge, Lasso, RandomForestRegressor, and GradientBoostingRegressor -- matches all three pattern groups: RandomForest, GradientBoosting, Linear"},
+    {"text": "Performs error analysis or shows where the model fails", "passed": true, "evidence": "Cell 26 computes residuals and plots residual distribution; code contains 'residual' keyword; summary mentions 'Model under-predicts capped $500k homes'"},
+    {"text": "Explicitly discusses model limitations or what it can't do", "passed": true, "evidence": "summary.txt LIMITATIONS section: 'cannot predict above this ceiling', 'not representative of current market', 'caveat'"}
+  ]
+}

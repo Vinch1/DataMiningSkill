@@ -1,0 +1,13 @@
+{
+  "eval_id": 1,
+  "eval_name": "wine",
+  "run_type": "with_skill",
+  "summary": {"passed": 5, "failed": 0, "total": 5, "pass_rate": 1.00},
+  "expectations": [
+    {"text": "Generated a valid .ipynb file", "passed": true, "evidence": "analysis.ipynb exists in outputs/"},
+    {"text": "Successfully loaded wine quality data from external source", "passed": true, "evidence": "Cell 3 uses pd.read_csv with UCI URLs (winequality-red.csv, winequality-white.csv); also references 'uci' in comments"},
+    {"text": "Checks for or mentions class imbalance", "passed": true, "evidence": "Code uses class_weight='balanced' (cell 21), StratifiedKFold (cell 21), stratify=y (cell 19); summary mentions 'Class imbalance: ~20% high quality, ~80% not high'"},
+    {"text": "Uses sklearn Pipeline for preprocessing", "passed": true, "evidence": "Cell 20 creates numeric_transformer Pipeline; cell 21 creates full Pipeline with preprocessor and classifier for each model"},
+    {"text": "Reports F1, precision, recall, or AUC in addition to accuracy", "passed": true, "evidence": "Cell 21 computes f1_score, roc_auc_score via cross_val_score; cell 23 prints accuracy, precision, recall, F1, AUC-ROC; uses classification_report"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "eval_id": 2,
+  "eval_name": "diabetes",
+  "run_type": "without_skill",
+  "summary": {"passed": 5, "failed": 0, "total": 5, "pass_rate": 1.00},
+  "expectations": [
+    {"text": "Generated a valid .ipynb file", "passed": true, "evidence": "analysis.ipynb exists in outputs/"},
+    {"text": "Analyzes correlations between features and target", "passed": true, "evidence": "Cell 12 computes target_corr = corr_matrix['disease_progression'] and plots sorted correlations; cell 15 runs linregress for statistical significance of each feature vs target"},
+    {"text": "Explicitly identifies and ranks top risk factors", "passed": true, "evidence": "summary.txt 'STRONGEST RISK FACTORS (Composite Ranking)' ranks s5, bmi, bp, s1, s4 with composite scores; cell 31 prints ranked list with composite scores"},
+    {"text": "Builds and evaluates at least one predictive model", "passed": true, "evidence": "Cell 19 uses train_test_split; cell 20 fits 7 models and calls model.predict; GridSearchCV used in cell 23 for hyperparameter tuning"},
+    {"text": "Interprets features in domain terms (e.g. BMI, blood sugar) not just feature names", "passed": true, "evidence": "summary.txt: 'BMI', 'body mass', 'blood pressure', 'serum triglycerides'; cell 4 maps feature names to domain descriptions: 'bmi: Body mass index', 'bp: Average blood pressure', 's5: Log of serum triglycerides level', 's6: Blood sugar level'"}
+  ]
+}

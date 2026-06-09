@@ -1,0 +1,15 @@
+{
+  "eval_id": 0,
+  "eval_name": "housing",
+  "run_type": "with_skill",
+  "summary": {"passed": 6, "failed": 1, "total": 7, "pass_rate": 0.86},
+  "expectations": [
+    {"text": "Generated a valid .ipynb file", "passed": true, "evidence": "analysis.ipynb exists in outputs/"},
+    {"text": "Checks for data leakage or suspiciously high target correlations", "passed": true, "evidence": "Cell '89677fc1' titled 'Data Leakage Check' computes correlations and checks |r| > 0.9; prints 'No leakage detected.'"},
+    {"text": "Performs missing value and outlier analysis", "passed": true, "evidence": "Cell '99e796e0' checks df.isnull().sum(); cell '51ddd29a' performs IQR-based outlier detection across all features"},
+    {"text": "Uses sklearn Pipeline/ColumnTransformer for preprocessing", "passed": true, "evidence": "Cell 'eba4b41e' creates Pipeline with SimpleImputer+StandardScaler and wraps it in a ColumnTransformer"},
+    {"text": "Trains at least 3 different models", "passed": false, "evidence": "Code trains Ridge, RandomForest, and GradientBoosting but does not use LinearRegression or any model matching the pattern 'Linear' -- the assertion requires RandomForest AND GradientBoosting AND Linear"},
+    {"text": "Performs error analysis or shows where the model fails", "passed": true, "evidence": "Cell 'ac8076b6' performs full error analysis: residual distribution, predicted vs actual, residuals vs predicted, worst predictions"},
+    {"text": "Explicitly discusses model limitations or what it can't do", "passed": true, "evidence": "summary.txt has a 'LIMITATIONS' section listing 6 items including 'cannot predict above this ceiling' and 'Do not use for current predictions'"}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "skill_name": "data-mining",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "I have a CSV file at data-mining-workspace/california_housing.csv — can you do a full data mining analysis on it? I want to understand the data quality, explore patterns, and build a model to predict house prices.",
+      "expected_output": "A Jupyter notebook with quality checks (including leakage detection), EDA with interpretations, and a regression pipeline with error analysis and honest limitations",
+      "files": ["data-mining-workspace/california_housing.csv"],
+      "assertions": [
+        {"name": "produced_notebook", "description": "Generated a valid .ipynb file", "type": "file_exists", "path": "analysis.ipynb"},
+        {"name": "has_leakage_detection", "description": "Checks for data leakage or suspiciously high target correlations", "type": "code_contains", "patterns": ["leakage|suspicious|too_good|overfit"]},
+        {"name": "has_quality_checks", "description": "Performs missing value and outlier analysis", "type": "code_contains", "patterns": ["isnull|missing", "outlier|IQR"]},
+        {"name": "uses_pipeline", "description": "Uses sklearn Pipeline/ColumnTransformer for preprocessing", "type": "code_contains", "patterns": ["Pipeline|ColumnTransformer"]},
+        {"name": "has_multiple_models", "description": "Trains at least 3 different models", "type": "code_contains", "patterns": ["RandomForest", "GradientBoosting|HistGradient", "Linear"]},
+        {"name": "has_error_analysis", "description": "Performs error analysis or shows where the model fails", "type": "code_contains", "patterns": ["error|residual|worst|confusion_matrix"]},
+        {"name": "reports_limitations", "description": "Explicitly discusses model limitations or what it can't do", "type": "output_contains", "patterns": ["limitation|cannot|doesn't|won't generalize|caveat|assumption"]}
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "I want to predict whether a wine is high quality but I don't have a dataset. Can you find the wine quality dataset from UCI, load it, and build a classification model?",
+      "expected_output": "A Jupyter notebook that downloads wine quality data, performs quality checks, EDA, builds classifiers with proper evaluation (F1, AUC not just accuracy), and identifies top predictors",
+      "files": [],
+      "assertions": [
+        {"name": "produced_notebook", "description": "Generated a valid .ipynb file", "type": "file_exists", "path": "analysis.ipynb"},
+        {"name": "loaded_external_data", "description": "Successfully loaded wine quality data from external source", "type": "code_contains", "patterns": ["read_csv|load_dataset|wine|uci"]},
+        {"name": "detects_class_imbalance", "description": "Checks for or mentions class imbalance", "type": "code_or_output_contains", "patterns": ["imbalanc|class_weight|stratif|SMOTE|oversamp"]},
+        {"name": "uses_pipeline", "description": "Uses sklearn Pipeline for preprocessing", "type": "code_contains", "patterns": ["Pipeline"]},
+        {"name": "evaluates_beyond_accuracy", "description": "Reports F1, precision, recall, or AUC in addition to accuracy", "type": "code_contains", "patterns": ["f1_score|classification_report|roc_auc|precision_score|recall_score"]}
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Load the diabetes dataset from sklearn and do a thorough analysis. Find the strongest risk factors for disease progression and build a model to predict it.",
+      "expected_output": "A Jupyter notebook with EDA, feature analysis identifying top risk factors with domain interpretations, and a regression model with feature importance",
+      "files": [],
+      "assertions": [
+        {"name": "produced_notebook", "description": "Generated a valid .ipynb file", "type": "file_exists", "path": "analysis.ipynb"},
+        {"name": "has_correlation_analysis", "description": "Analyzes correlations between features and target", "type": "code_contains", "patterns": ["corr|correlation"]},
+        {"name": "identifies_top_features", "description": "Explicitly identifies and ranks top risk factors", "type": "output_contains", "patterns": ["strongest|top.*feature|most.*important|risk factor|highest correlation|dominant"]},
+        {"name": "builds_predictive_model", "description": "Builds and evaluates at least one predictive model", "type": "code_contains", "patterns": ["fit|predict|train_test_split"]},
+        {"name": "domain_interpretation", "description": "Interprets features in domain terms (e.g. BMI, blood sugar) not just feature names", "type": "output_contains", "patterns": ["BMI|body mass|blood pressure|cholesterol|sugar|triglyceride|serum"]}
+      ]
+    }
+  ]
+}

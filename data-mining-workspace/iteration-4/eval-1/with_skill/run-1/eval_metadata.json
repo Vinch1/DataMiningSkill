@@ -1,0 +1,1 @@
+{"eval_id": 1, "eval_name": "wine-quality", "prompt": "I want to predict whether a wine is high quality but I don't have a dataset. Can you find the wine quality dataset from UCI, load it, and build a classification model?"}

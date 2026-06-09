@@ -1,0 +1,105 @@
+CO2Emission.csv 分析摘要
+
+1. 数据概况
+- 数据规模：79,023 行，76 列。
+- 目标变量：emission。
+- 时间范围：2019、2020、2021 三年，每年 26,341 条记录。
+- 任务类型：回归预测。
+
+2. 数据质量结论
+- 未发现重复行。
+- 未发现常量列。
+- 未发现与目标变量线性相关性超过 0.9 的明显泄漏列。
+- ID_LAT_LON_YEAR_WEEK 可完整还原 latitude、longitude、year、week_no，因此在建模前移除。
+- 7 个 UvAerosolLayerHeight_* 特征缺失率超过 95%，在建模前移除：
+  UvAerosolLayerHeight_aerosol_height
+  UvAerosolLayerHeight_aerosol_pressure
+  UvAerosolLayerHeight_aerosol_optical_depth
+  UvAerosolLayerHeight_sensor_zenith_angle
+  UvAerosolLayerHeight_sensor_azimuth_angle
+  UvAerosolLayerHeight_solar_azimuth_angle
+  UvAerosolLayerHeight_solar_zenith_angle
+- 目标变量 emission 偏度为 10.17，峰度为 157.57，右偏非常明显，因此建模时对目标使用了 log1p 变换。
+
+3. EDA 主要发现
+- longitude 是与 emission 线性相关性最高的单一特征，说明地理位置是最强信号之一。
+- 其他较重要的相关特征包括：
+  Cloud_surface_albedo
+  CarbonMonoxide_H2O_column_number_density
+  CarbonMonoxide_CO_column_number_density
+  Formaldehyde_tropospheric_HCHO_column_number_density_amf
+  NitrogenDioxide_solar_azimuth_angle
+- 数值特征之间存在较强冗余，尤其是各类角度和云层几何变量，因此在建模流程中加入了相关性过滤。
+- emission 的高值尾部很长，极端值较多，后续误差分析中也验证了高排放样本更难预测。
+
+4. 建模方案
+- 训练集：2019-2020。
+- 测试集：2021。
+- 采用时间切分而不是随机切分，以减少未来信息泄漏风险。
+- 预处理方式：
+  数值特征：中位数填补 + 缺失指示器 + 标准化
+  类别特征：众数填补 + 缺失指示器 + One-Hot 编码
+- 特征选择流程：
+  1) 先移除高缺失列和 ID 列
+  2) 再做高相关冗余过滤
+  3) 再做方差过滤
+  4) 最后用 SelectKBest 保留最有信息量的特征
+- 比较的模型：
+  Ridge
+  ExtraTrees
+  RandomForest
+
+5. 模型结果
+- 交叉验证结果（训练集内部 3 折）：
+  RandomForest: CV R2 = 0.8269，CV RMSE = 59.4520，CV MAE = 21.0537
+  ExtraTrees:   CV R2 = 0.5016，CV RMSE = 101.0142，CV MAE = 30.7393
+  Ridge:        CV R2 = -0.0934，CV RMSE = 149.6807，CV MAE = 65.4458
+- 最终最佳模型：Baseline RandomForest。
+- 2021 年独立测试集表现：
+  R2   = 0.8671
+  RMSE = 53.3858
+  MAE  = 19.7599
+- 额外做了 RandomizedSearchCV，小规模调参后的 RandomForest 在 2021 测试集上略差：
+  R2   = 0.8615
+  RMSE = 54.5014
+  MAE  = 20.1667
+- 因此最终保留基线随机森林，而不是调参后的版本。
+
+6. 重要特征
+- 树模型特征重要性前几位：
+  longitude
+  CarbonMonoxide_H2O_column_number_density
+  CarbonMonoxide_CO_column_number_density
+  Cloud_surface_albedo
+  Formaldehyde_tropospheric_HCHO_column_number_density_amf
+  CarbonMonoxide_cloud_height
+  NitrogenDioxide_stratospheric_NO2_column_number_density
+  Formaldehyde_tropospheric_HCHO_column_number_density
+  SulphurDioxide_SO2_column_number_density
+- 置换重要性也表明 longitude 是最关键变量，其后是 CO、一部分 NO2 和 HCHO 相关指标。
+- 结论上，排放预测信号主要来自：
+  地理位置
+  一氧化碳相关观测
+  云层/表面反照率信息
+  甲醛与二氧化氮等大气化学观测
+
+7. 误差分析
+- 模型对大多数中低排放样本预测较稳定。
+- 在最高排放尾部仍存在低估现象。
+- 残差整体围绕 0 分布，但在高预测值区域波动明显增大，说明极端排放样本更难拟合。
+
+8. 总结
+- 这个数据集可以较好地预测 emission，时间外推到 2021 年时仍保持较强表现。
+- 线性模型明显不足，非线性树模型更适合这类地理 + 遥感 + 大气成分混合信号。
+- 当前性能上限更像是由特征质量决定，而不是由超参数决定。
+- 如果后续能补充天气、风场、土地利用、产业活动等外部变量，模型还有进一步提升空间。
+
+9. 相关输出文件
+- co2_emission_analysis.ipynb：完整可复现 notebook
+- co2_emission_analysis.html：HTML 导出版本
+- log.txt：中间过程和关键统计日志
+- figures/：全部图表
+- holdout_metrics.csv：最终测试集指标
+- feature_importance.csv：模型特征重要性
+- permutation_importance.csv：置换重要性
+- worst_predictions.csv：误差最大的样本

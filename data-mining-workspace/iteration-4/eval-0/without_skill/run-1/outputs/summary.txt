@@ -1,0 +1,164 @@
+======================================================================
+CALIFORNIA HOUSING - DATA MINING ANALYSIS SUMMARY
+======================================================================
+
+DATASET OVERVIEW
+----------------------------------------------------------------------
+Source: California Housing dataset (sklearn-compatible CSV)
+Records: 20,640
+Original Features: 8 (+ 13 engineered = 21 predictors)
+Target: MedHouseVal (median house value in $100,000s)
+Target Range: [0.15, 5.00] ($15k - $500k)
+Target Mean: 2.0686 | Median: 1.7970 | Std: 1.1540
+Target Skewness: 0.9778 (right-skewed)
+
+Features:
+  - MedInc:     Median income in block group
+  - HouseAge:   Median house age in block group
+  - AveRooms:   Average rooms per household
+  - AveBedrms:  Average bedrooms per household
+  - Population: Block group population
+  - AveOccup:   Average occupancy per household
+  - Latitude:   Block group latitude
+  - Longitude:  Block group longitude
+  - MedHouseVal: Median house value (TARGET)
+
+DATA QUALITY ASSESSMENT
+----------------------------------------------------------------------
+Missing Values: 0 (100% complete)
+Duplicate Rows: 0
+Capped Values at 5.0: 992 records (4.81%) - ceiling effect
+
+Outlier Analysis (IQR Method):
+  AveBedrms:   1,424 outliers (6.90%) - most affected
+  Population:  1,196 outliers (5.79%)
+  MedHouseVal: 1,071 outliers (5.19%) - driven by capping
+  AveOccup:      711 outliers (3.44%)
+  MedInc:        681 outliers (3.30%)
+  AveRooms:      511 outliers (2.48%)
+  HouseAge:        0 outliers
+  Latitude:        0 outliers
+  Longitude:       0 outliers
+
+EXPLORATORY DATA ANALYSIS - KEY FINDINGS
+----------------------------------------------------------------------
+Correlations with Target (MedHouseVal):
+  MedInc:       +0.688 (strong positive - top predictor)
+  AveRooms:     +0.152 (weak positive)
+  HouseAge:     +0.106 (weak positive)
+  Latitude:     -0.144 (weak negative)
+  AveBedrms:    -0.047 (negligible)
+  Longitude:    -0.046 (negligible)
+  Population:   -0.025 (negligible)
+  AveOccup:     -0.024 (negligible)
+
+Notable Multicollinearity:
+  AveRooms vs AveBedrms: highly correlated (redundant features)
+
+Geographic Patterns:
+  - Coastal areas (San Francisco, Los Angeles, San Diego) have higher prices
+  - Inland areas have lower prices
+  - Price gradient visible along latitude/longitude axes
+
+Distribution Characteristics:
+  - MedInc, AveRooms, Population, AveOccup are right-skewed
+  - MedHouseVal is right-skewed with a notable spike at 5.0 (capped)
+  - HouseAge is roughly uniformly distributed
+
+FEATURE ENGINEERING
+----------------------------------------------------------------------
+13 engineered features created:
+  1. RoomsPerBedroom:    AveRooms / AveBedrms (r=+0.384 with target)
+  2. BedroomRatio:       AveBedrms / AveRooms (r=-0.256)
+  3. PopPerRoom:         Population / AveRooms (r=-0.089)
+  4. LogPopulation:      log1p(Population) (r=-0.021)
+  5. LogAveRooms:        log1p(AveRooms) (r=+0.241)
+  6. LogAveBedrms:       log1p(AveBedrms) (r=-0.079)
+  7. LogAveOccup:        log1p(AveOccup) (r=-0.247)
+  8. MedInc_x_HouseAge:  MedInc * HouseAge (r=+0.589 - strong)
+  9. MedInc_x_AveRooms:  MedInc * AveRooms (r=+0.555 - strong)
+  10. DistToLA:          Distance to Los Angeles (r=-0.117)
+  11. DistToSF:          Distance to San Francisco (r=-0.041)
+  12. DistToSD:          Distance to San Diego (r=-0.078)
+  13. MinCityDist:       Min distance to any major city (r=-0.423 - moderate)
+
+Top engineered features by correlation with target:
+  MedInc_x_HouseAge: +0.589
+  MedInc_x_AveRooms: +0.555
+  MinCityDist:       -0.423
+
+MODEL BUILDING & EVALUATION
+----------------------------------------------------------------------
+Data Split: 80% train (16,512) / 20% test (4,128)
+Feature Scaling: StandardScaler applied for linear models
+
+Model Comparison (sorted by R2):
+----------------------------------------------------------------------
+Model                  RMSE     MAE    R2 (Test)  CV R2 (Mean)
+Gradient Boosting     0.4583  0.3004    0.8397      0.8402
+Random Forest         0.4861  0.3150    0.8197      0.8162
+Lasso Regression      0.6677  0.4783    0.6598      0.6753
+Ridge Regression      0.6828  0.4790    0.6443      0.6754
+Linear Regression     0.6839  0.4790    0.6431      0.6753
+----------------------------------------------------------------------
+
+Best Default Model: Gradient Boosting (R2 = 0.8397)
+
+Hyperparameter Tuning (Gradient Boosting, GridSearchCV with 3-fold CV):
+  Best Parameters: learning_rate=0.1, max_depth=7, n_estimators=300
+  Best CV R2: 0.8448
+
+Tuned Gradient Boosting Performance:
+  RMSE: 0.4419
+  MAE:  0.2835
+  R2:   0.8510
+
+The tuned model explains 85.1% of the variance in median house values.
+
+Top 5 Most Important Features (Gradient Boosting):
+  1. MedInc (Median Income) - dominant predictor
+  2. MinCityDist (Proximity to major city)
+  3. MedInc_x_HouseAge (Income-Age interaction)
+  4. Longitude
+  5. Latitude
+
+CONCLUSIONS
+----------------------------------------------------------------------
+1. DATA QUALITY: The dataset is clean with no missing values or duplicates.
+   The main quality concern is the 4.8% of records capped at $500k.
+
+2. KEY DRIVERS: Median income (MedInc) is the dominant predictor of house
+   prices, with a correlation of +0.688. Location and proximity to major
+   cities are the second most important factors.
+
+3. ENGINEERED FEATURES: Interaction terms (MedInc x HouseAge, MedInc x
+   AveRooms) and city distance features added significant predictive power,
+   improving model performance beyond what raw features alone provide.
+
+4. BEST MODEL: The tuned Gradient Boosting Regressor achieves an R2 of
+   0.8510 and RMSE of 0.4419, meaning price predictions are typically
+   within ~$44,000 of the actual median house value.
+
+5. LIMITATIONS: The capping of target values at 5.0 ($500k) creates a
+   ceiling effect that limits prediction accuracy for high-value properties.
+   The model may underperform for luxury markets.
+
+6. PRACTICAL VALUE: This model can reliably estimate California housing
+   prices at the block-group level, with the strongest signals coming from
+   income demographics and geographic location.
+
+VISUALIZATIONS GENERATED
+----------------------------------------------------------------------
+- boxplots_outliers.png: Box plots for outlier detection across all features
+- distributions.png: Histogram distributions of all features
+- correlation_matrix.png: Correlation heatmap (lower triangle)
+- scatter_top_features.png: Scatter plots of top features vs house value
+- geographic_map.png: Geographic visualization of prices and population
+- pairplot.png: Pairwise feature relationships
+- model_comparison.png: Bar chart comparing model performances
+- predicted_vs_actual.png: Prediction scatter and residual distribution
+- feature_importance.png: Feature importance ranking
+
+======================================================================
+END OF SUMMARY
+======================================================================

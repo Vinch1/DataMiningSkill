@@ -1,0 +1,9 @@
+column,reason
+ID_LAT_LON_YEAR_WEEK,identifier that reconstructs latitude/longitude/year/week
+UvAerosolLayerHeight_aerosol_height,more than 95% missing in training data
+UvAerosolLayerHeight_aerosol_pressure,more than 95% missing in training data
+UvAerosolLayerHeight_aerosol_optical_depth,more than 95% missing in training data
+UvAerosolLayerHeight_sensor_zenith_angle,more than 95% missing in training data
+UvAerosolLayerHeight_sensor_azimuth_angle,more than 95% missing in training data
+UvAerosolLayerHeight_solar_azimuth_angle,more than 95% missing in training data
+UvAerosolLayerHeight_solar_zenith_angle,more than 95% missing in training data

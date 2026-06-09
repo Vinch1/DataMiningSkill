@@ -1,0 +1,43 @@
+Data Mining Analysis Summary: Diabetes Disease Progression
+============================================================
+
+DATASET
+- sklearn diabetes dataset: 442 patients, 10 features, 1 target (disease progression score)
+- Target range: 25-346, mean=152, std=77
+
+PHASE 1: DATA QUALITY
+- No missing values, no duplicates, no constant columns
+- No data leakage detected (max |r| with target = 0.586 for BMI)
+- Outliers flagged in 7 features via IQR method (0.5%-2.0% each), not removed
+- s1 and s2 are highly correlated (r=0.897) -- flagged as redundant but kept for modeling
+
+PHASE 2: EXPLORATORY DATA ANALYSIS
+- Top 6 features by |correlation| with target:
+    bmi: r = 0.586 (strongest)
+    s5:  r = 0.566 (log serum triglycerides)
+    bp:  r = 0.441 (blood pressure)
+    s4:  r = 0.430 (cholesterol/HDL ratio)
+    s3:  r = -0.395 (HDL cholesterol, protective)
+    s6:  r = 0.382 (blood sugar)
+- No heavy skewness (features are pre-standardized)
+- Target is roughly normally distributed
+
+PHASE 3: MODELING
+- 5 algorithms compared with 5-fold CV: Ridge, Lasso, ElasticNet, Random Forest, Gradient Boosting
+- Ridge had the best CV R2 (0.481), followed by Lasso (0.481)
+- Gradient Boosting was tuned via RandomizedSearchCV (50 iterations)
+- Tuned GB best params: n_estimators=291, max_depth=2, learning_rate=0.014, subsample=0.75
+- Final tuned GB test performance: R2=0.4807, RMSE=52.45, MAE=42.53
+- No leakage concern (R2 well below 0.99)
+
+STRONGEST RISK FACTORS (by feature importance)
+  1. BMI (importance=0.399) -- body mass index, obesity link
+  2. S5  (importance=0.304) -- log serum triglycerides, metabolic health
+  3. BP  (importance=0.108) -- blood pressure, cardiovascular comorbidity
+
+LIMITATIONS
+- Small sample (n=442); may not generalize
+- Features pre-standardized; original clinical units lost
+- Cross-sectional; no causal inference possible
+- Model explains ~48% of variance; unmeasured factors (diet, exercise, genetics) matter
+- Sex feature raises fairness concerns for clinical use

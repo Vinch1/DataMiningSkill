@@ -1,0 +1,58 @@
+Data Mining Analysis Summary: Wine Quality Classification
+=========================================================
+
+DATASET
+- Source: UCI Machine Learning Repository (Wine Quality)
+- URL: https://archive.ics.uci.edu/ml/machine-learning-databases/wine-quality/
+- Combined red (1,599) and white (4,898) wines = 6,497 total rows
+- After deduplication: ~5,320 unique samples
+- Target: Binary classification — high_quality (quality score >= 7) vs not
+- 11 numeric physicochemical features + wine_type (categorical)
+
+PHASE 1: DATA QUALITY
+- No missing values found
+- ~1,177 duplicate rows detected (flagged, removed before modeling)
+- No constant columns
+- No data leakage detected (no feature with |r| > 0.9 with target)
+- The raw 'quality' column was dropped before modeling (directly encodes target)
+- Outliers flagged via IQR method in chlorides, residual sugar, sulphates, etc.
+  — retained as genuine extreme values
+
+PHASE 2: EXPLORATORY DATA ANALYSIS
+- Class imbalance: ~20% high quality, ~80% not high (ratio ~3.9:1)
+  -> Used class_weight='balanced' and stratified splitting
+- Heavy skewness detected in: residual sugar, chlorides, free SO2, total SO2, sulphates
+- Top features correlated with high quality:
+    1. alcohol (positive)
+    2. volatile acidity (negative)
+    3. density (negative)
+    4. chlorides (negative)
+- No redundant feature pairs (|r| > 0.85)
+- White wines comprise ~75% of data and have higher high-quality rate
+
+PHASE 3: MODELING
+- Pipeline: ColumnTransformer (median impute + StandardScaler for numeric,
+  mode impute + OneHotEncoder for categorical)
+- Stratified 80/20 train/test split
+- Models compared via 5-fold stratified CV:
+    * Logistic Regression (linear baseline, class_weight='balanced')
+    * Random Forest (tree-based, class_weight='balanced')
+    * Gradient Boosting (tree-based ensemble)
+- Best model selected by CV AUC, then tuned with RandomizedSearchCV
+- Evaluation metrics: Accuracy, Precision, Recall, F1, AUC-ROC
+- Feature importances confirmed alcohol, volatile acidity, and density as top predictors
+- Permutation importance validated feature importance rankings
+- Error analysis: errors concentrated in uncertain probability range (0.3-0.7),
+  especially for borderline wines near quality=7
+
+LIMITATIONS
+1. Modest sample size (~5,300 unique wines)
+2. Subjective quality scores from human sensory panels
+3. Only physicochemical features — missing grape variety, region, vintage, price
+4. Class imbalance (~20% positive class)
+5. Limited to Portuguese "Vinho Verde" wines — may not generalize
+6. Correlation is not causation (e.g., alcohol != quality driver)
+7. Borderline wines (quality 6-7) are hardest to classify
+
+OUTPUTS
+- Notebook: analysis.ipynb (fully executed with all visualizations)

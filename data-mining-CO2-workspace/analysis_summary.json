@@ -1,0 +1,35 @@
+{
+  "preferred_model": "Baseline RandomForest",
+  "baseline_metrics": {
+    "r2": 0.8671453555910693,
+    "rmse": 53.385838487837034,
+    "mae": 19.759939092303057
+  },
+  "tuned_metrics": {
+    "r2": 0.8615348200069375,
+    "rmse": 54.50144097653854,
+    "mae": 20.166696327263413
+  },
+  "best_search_params": {
+    "regressor__select__k": 25,
+    "regressor__model__n_estimators": 240,
+    "regressor__model__min_samples_leaf": 2,
+    "regressor__model__max_features": null,
+    "regressor__model__max_depth": 16,
+    "regressor__corr__threshold": 0.9
+  },
+  "selected_features": [
+    "longitude",
+    "CarbonMonoxide_H2O_column_number_density",
+    "CarbonMonoxide_CO_column_number_density",
+    "Cloud_surface_albedo",
+    "Formaldehyde_tropospheric_HCHO_column_number_density_amf",
+    "CarbonMonoxide_cloud_height",
+    "NitrogenDioxide_stratospheric_NO2_column_number_density",
+    "Formaldehyde_tropospheric_HCHO_column_number_density",
+    "SulphurDioxide_SO2_column_number_density",
+    "SulphurDioxide_solar_zenith_angle_was_missing",
+    "SulphurDioxide_SO2_column_number_density_was_missing",
+    "SulphurDioxide_sensor_zenith_angle_was_missing"
+  ]
+}

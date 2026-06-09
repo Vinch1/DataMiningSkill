@@ -1,0 +1,1 @@
+{"eval_id": 2, "eval_name": "diabetes", "prompt": "Load the diabetes dataset from sklearn and do a thorough analysis. Find the strongest risk factors for disease progression and build a model to predict it."}

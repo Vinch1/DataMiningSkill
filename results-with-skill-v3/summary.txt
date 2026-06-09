@@ -1,0 +1,34 @@
+Data Mining Analysis: CO2 Emission Prediction
+Dataset shape: 79,023 rows x 76 columns
+Modeling shape after manual drops: 79,023 rows x 68 columns
+
+Leakage check
+- Suspicious |correlation| > 0.9 with target: 0
+- Best tuned model test R2 (log target): 0.8681
+- Leakage verdict: No leakage signal
+
+Missing values
+- Columns with missing values: 63
+- Added missing indicators: 29
+
+Outliers
+- Numeric features reviewed with IQR: 67
+- Highest outlier rate: Cloud_cloud_optical_depth (5.84%)
+
+Model comparison
+- Random Forest: CV R2=0.9310, RMSE=44.31, MAE=17.72
+- Extra Trees: CV R2=0.8315, RMSE=102.10, MAE=34.36
+- Ridge Regression: CV R2=0.1344, RMSE=134.84, MAE=63.96
+
+Best tuned model
+- Search best score: 0.8582
+- Best params: {"regressor__max_depth": 16, "regressor__max_features": 0.7982714934301165, "regressor__min_samples_leaf": 3, "regressor__n_estimators": 226}
+- Test RMSE: 70.06
+- Test MAE: 29.41
+- Test MAPE: 56.65%
+
+Limitations
+- Weak single-feature correlations indicate the task depends on combining many weak signals.
+- The model is descriptive/predictive for this dataset; it does not establish causal drivers of emissions.
+- Spatial-temporal coverage is limited to the observed 2019-2021 grid and may not generalize elsewhere.
+- Extreme emission spikes remain difficult; worst-case errors are concentrated in the heavy right tail.

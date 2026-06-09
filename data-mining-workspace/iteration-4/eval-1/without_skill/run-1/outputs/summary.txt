@@ -1,0 +1,95 @@
+WINE QUALITY CLASSIFICATION - SUMMARY
+======================================
+
+OBJECTIVE
+---------
+Predict whether a wine is high quality (quality score >= 7) using physicochemical
+test results from the UCI Wine Quality dataset.
+
+DATASET
+-------
+- Source: UCI Machine Learning Repository - Wine Quality Dataset
+  https://archive.ics.uci.edu/ml/datasets/Wine+Quality
+- Combined red (1,599 samples) and white (4,898 samples) wines
+- Total samples: 6,497
+- Features: 12 attributes (11 physicochemical + wine type)
+  - fixed acidity, volatile acidity, citric acid, residual sugar, chlorides,
+    free sulfur dioxide, total sulfur dioxide, density, pH, sulphates, alcohol,
+    wine_type (0=red, 1=white)
+- No missing values
+- Target: Binary classification
+  - High quality (>= 7): 1,277 samples (19.7%)
+  - Not high quality (< 7): 5,220 samples (80.3%)
+- Train/Test split: 5,197 / 1,300 (80/20, stratified)
+
+MODELS COMPARED
+---------------
+Five classification models were trained and evaluated using StandardScaler-normalized
+features:
+
+Model                     Accuracy     F1 Score     ROC-AUC
+----------------------------------------------------------------------
+Logistic Regression       0.8223       0.3671       0.8048
+Random Forest             0.8923       0.6744       0.9120
+Gradient Boosting         0.8469       0.5062       0.8596
+SVM (RBF)                 0.8285       0.3754       0.8415
+K-Nearest Neighbors       0.8323       0.5281       0.8264
+
+BEST MODEL: Random Forest
+- Achieved highest F1 Score (0.6744) and ROC-AUC (0.9120)
+- 5-fold cross-validation F1: 0.6354 (+/- 0.0277)
+
+HYPERPARAMETER TUNING
+---------------------
+GridSearchCV was applied to the best model (Random Forest was selected by F1;
+Gradient Boosting parameters were tuned for comparison):
+- Best parameters: learning_rate=0.1, max_depth=7, min_samples_split=2,
+  n_estimators=200, subsample=0.8
+- Best CV F1 score: 0.6563
+- Tuned model test performance:
+  - Accuracy: 0.8892
+  - F1 Score: 0.6828
+  - ROC-AUC:  0.9078
+
+CLASSIFICATION REPORT (Tuned Model)
+------------------------------------
+                  precision    recall  f1-score   support
+
+Not High Quality       0.91      0.96      0.93      1044
+    High Quality       0.78      0.61      0.68       256
+
+        accuracy                           0.89      1300
+       macro avg       0.85      0.78      0.81      1300
+    weighted avg       0.88      0.89      0.88      1300
+
+TOP 5 MOST IMPORTANT FEATURES
+------------------------------
+1. alcohol            0.2161
+2. density            0.0943
+3. volatile acidity   0.0941
+4. residual sugar     0.0875
+5. sulphates          0.0854
+
+KEY FINDINGS
+------------
+- Alcohol content is the single most important predictor of wine quality,
+  contributing ~22% of the model's decision-making.
+- The dataset is imbalanced (80.3% vs 19.7%), which impacts recall for the
+  high-quality class (61%).
+- Random Forest achieved the best overall performance with 89% accuracy and
+  0.91 ROC-AUC.
+- The model is strong at identifying non-high-quality wines (recall: 96%) but
+  has moderate recall for high-quality wines (61%), meaning some high-quality
+  wines are missed.
+
+OUTPUT FILES
+------------
+- analysis.ipynb          - Complete Jupyter notebook with code and outputs
+- quality_distribution.png - Distribution of quality scores and binary target
+- feature_distributions.png - Feature histograms by quality class
+- correlation_matrix.png   - Feature correlation heatmap
+- model_comparison.png     - Bar charts comparing model metrics
+- best_model_evaluation.png - Confusion matrix and ROC curve (best model)
+- tuned_model_evaluation.png - Tuned model confusion matrix and ROC comparison
+- feature_importance.png   - Feature importance bar chart
+- summary.txt             - This summary file

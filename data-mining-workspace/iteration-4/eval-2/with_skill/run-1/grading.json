@@ -1,0 +1,13 @@
+{
+  "eval_id": 2,
+  "eval_name": "diabetes",
+  "run_type": "with_skill",
+  "summary": {"passed": 5, "failed": 0, "total": 5, "pass_rate": 1.00},
+  "expectations": [
+    {"text": "Generated a valid .ipynb file", "passed": true, "evidence": "analysis.ipynb exists in outputs/"},
+    {"text": "Analyzes correlations between features and target", "passed": true, "evidence": "Cell 5 computes corr_with_target = df.corr()['disease_progression']; cell 11 displays sorted correlations and scatter plots with correlation values"},
+    {"text": "Explicitly identifies and ranks top risk factors", "passed": true, "evidence": "summary.txt 'STRONGEST RISK FACTORS' section ranks s5, bmi, bp; cell 19 prints 'Top Risk Factors for Disease Progression' ranked by importance"},
+    {"text": "Builds and evaluates at least one predictive model", "passed": true, "evidence": "Cell 14 uses train_test_split; cell 18 calls best_model.predict(X_test); multiple models fit including GradientBoosting with Pipeline"},
+    {"text": "Interprets features in domain terms (e.g. BMI, blood sugar) not just feature names", "passed": true, "evidence": "summary.txt: 'BMI (body mass index)', 'log serum triglycerides', 'blood pressure'; cell 19: 'body mass index', 'log serum triglycerides', 'blood pressure', 'cholesterol'"}
+  ]
+}

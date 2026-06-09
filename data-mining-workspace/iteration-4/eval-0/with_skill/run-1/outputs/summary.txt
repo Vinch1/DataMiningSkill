@@ -1,0 +1,53 @@
+Data Mining Analysis Summary: California Housing Dataset
+=========================================================
+
+DATASET OVERVIEW
+- File: california_housing.csv
+- Shape: 20,640 rows x 9 columns (all numeric, no missing values, no duplicates)
+- Target: MedHouseVal (median house value in $100k, range $15k-$500k)
+
+PHASE 1: DATA QUALITY
+- No data leakage detected (no features with |r| > 0.9 with target)
+- No missing values, no duplicate rows, no constant columns
+- Target is capped at $500k -- 965 rows (4.7%) hit this ceiling
+- Outliers present in AveBedrms (6.9%), Population (5.8%), MedHouseVal (5.2%)
+- Heavy-tailed features (AveRooms, AveBedrms, Population, AveOccup) from small block groups
+
+PHASE 2: EXPLORATORY DATA ANALYSIS
+- MedInc (median income) has strongest correlation with price (r=0.69)
+- Latitude/Longitude are highly correlated with each other (r=-0.93) -- spatial structure
+- AveRooms/AveBedrms are correlated -- multicollinearity risk for linear models
+- High-value homes cluster on the coast (SF, LA, San Diego); inland/Central Valley are cheaper
+- Several features heavily right-skewed; log1p transform recommended
+
+PHASE 3: MODELING
+Preprocessing: sklearn Pipeline with MedianImpute + StandardScaler (prevents data leakage)
+
+Model Comparison (5-fold CV + holdout test):
+  Ridge Regression:   CV R2=0.611, Test R2=0.576, RMSE=$74,556
+  Random Forest:      CV R2=0.805, Test R2=0.805, RMSE=$50,554
+  Gradient Boosting:  CV R2=0.809, Test R2=0.800, RMSE=$51,137
+
+Best Model (tuned via RandomizedSearchCV):
+  Gradient Boosting: n_estimators=300, max_depth=7, lr=0.05, subsample=0.9
+  Test R2 = 0.8416
+  Test RMSE = $45,556
+  Test MAE = $29,869
+
+Feature Importance (tuned GB):
+  1. MedInc (0.53) -- neighborhood income level
+  2. AveOccup (0.13) -- occupancy density
+  3. Longitude (0.11) / Latitude (0.10) -- geographic location
+
+Error Analysis:
+  - Mean residual near 0 (no systematic bias)
+  - Model under-predicts capped $500k homes
+  - Heteroscedasticity: errors grow at higher predicted values
+
+LIMITATIONS
+  1. Target capping at $500k limits luxury home predictions
+  2. 1990 census data -- not representative of current market
+  3. Block-group aggregation hides within-block variation
+  4. Missing features: school quality, crime, transit, property specifics
+  5. Spatial autocorrelation violates i.i.d. assumption
+  6. 20,640 records may underrepresent rural California

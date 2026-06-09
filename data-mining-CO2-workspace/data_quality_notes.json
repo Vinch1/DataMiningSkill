@@ -1,0 +1,16 @@
+{
+  "duplicate_rows": 0,
+  "constant_columns": [],
+  "high_missing_columns_over_95pct": [
+    "UvAerosolLayerHeight_aerosol_height",
+    "UvAerosolLayerHeight_aerosol_pressure",
+    "UvAerosolLayerHeight_aerosol_optical_depth",
+    "UvAerosolLayerHeight_sensor_zenith_angle",
+    "UvAerosolLayerHeight_sensor_azimuth_angle",
+    "UvAerosolLayerHeight_solar_azimuth_angle",
+    "UvAerosolLayerHeight_solar_zenith_angle"
+  ],
+  "potential_leakage_columns_abs_corr_over_0_9": [],
+  "target_skew": 10.173825825101622,
+  "target_kurtosis": 157.56816741933426
+}

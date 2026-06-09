@@ -1,0 +1,105 @@
+==========================================================================
+DIABETES DISEASE PROGRESSION ANALYSIS - SUMMARY
+==========================================================================
+
+DATASET: sklearn diabetes dataset (442 samples, 10 features)
+TARGET: Quantitative measure of disease progression one year after baseline
+
+--------------------------------------------------------------------------
+STRONGEST RISK FACTORS (Composite Ranking)
+--------------------------------------------------------------------------
+Rank  Feature  Description                          Composite  Correlation
+1     s5       Log of serum triglycerides level     0.870      +0.5659
+2     bmi      Body mass index                      0.835      +0.5865
+3     bp       Average blood pressure               0.390      +0.4415
+4     s1       Total serum cholesterol              0.356      +0.2120
+5     s4       Total cholesterol / HDL ratio        0.263      +0.4305
+
+The composite ranking combines four methods: Gradient Boosting feature
+importance, permutation importance, Pearson correlation, and linear
+regression coefficients (all normalized to [0,1] scale).
+
+Key observation: While bmi has the highest raw Pearson correlation
+(+0.5865), s5 (log serum triglycerides) ranks highest in the composite
+score due to its strong performance across all importance methods,
+particularly permutation importance and linear model coefficients.
+
+--------------------------------------------------------------------------
+MULTICOLLINEARITY ANALYSIS
+--------------------------------------------------------------------------
+Features with high VIF (>10):
+  s1 (Total serum cholesterol):   VIF = 59.2
+  s2 (Low-density lipoproteins):  VIF = 39.2
+  s3 (High-density lipoproteins): VIF = 15.4
+  s5 (Log serum triglycerides):   VIF = 10.1
+
+The serum blood chemistry features (s1-s5) exhibit substantial
+multicollinearity, particularly s1 and s2 (r=0.90). This means their
+individual contributions are difficult to separate in linear models.
+
+--------------------------------------------------------------------------
+MODEL COMPARISON (7 models evaluated)
+--------------------------------------------------------------------------
+Model               Train R2  Test R2  CV R2 (mean)
+ElasticNet           0.524     0.459    0.455
+Lasso Regression     0.527     0.456    0.451
+Ridge Regression     0.528     0.454    0.451
+Linear Regression    0.528     0.453    0.449
+Random Forest        0.925     0.437    0.398
+SVR (RBF)            0.668     0.508    0.378
+Gradient Boosting    0.926     0.437    0.324
+
+--------------------------------------------------------------------------
+BEST MODEL: Tuned Gradient Boosting Regressor
+--------------------------------------------------------------------------
+Hyperparameters:
+  learning_rate: 0.05
+  max_depth: 3
+  min_samples_split: 2
+  n_estimators: 100
+  subsample: 0.8
+
+Performance:
+  Cross-validated R2 (5-fold): 0.4094
+  Test R-squared:              0.4804
+  Test RMSE:                   52.47
+  Test MAE:                    42.54
+
+The model explains approximately 48% of the variance in disease
+progression on the held-out test set.
+
+--------------------------------------------------------------------------
+KEY FINDINGS
+--------------------------------------------------------------------------
+1. The two dominant risk factors are BMI and s5 (log serum triglycerides).
+   Together they capture the bulk of predictable variance in disease
+   progression.
+
+2. Blood pressure (bp) is the third strongest predictor with a moderate
+   positive correlation (+0.44).
+
+3. Serum blood chemistry features (s1-s5) show high multicollinearity
+   (VIF up to 59), meaning individual coefficient estimates for these
+   features are unreliable in linear models.
+
+4. Regularized linear models (Ridge, Lasso, ElasticNet) performed
+   comparably to more complex models, suggesting largely linear
+   relationships between features and target.
+
+5. Tree-based models (Random Forest, Gradient Boosting) showed
+   significant overfitting (train R2 ~0.93 vs test R2 ~0.44-0.48),
+   indicating the dataset may be too small or noisy for these methods
+   to fully leverage their flexibility.
+
+6. The best model explains 48% of variance, leaving over half
+   unexplained, which suggests either important unmeasured risk factors
+   or inherent noise in disease progression.
+
+--------------------------------------------------------------------------
+ARTIFACTS
+--------------------------------------------------------------------------
+Notebook:  analysis.ipynb
+Plots:     target_distribution.png, feature_distributions.png,
+           correlation_matrix.png, target_correlations.png,
+           scatter_top_features.png, model_comparison.png,
+           feature_importance.png, residual_analysis.png

@@ -1,0 +1,7 @@
+stage,feature_count
+Raw features,75
+After pre-drop,67
+After correlation filter,46
+After preprocessing,88
+After variance threshold,88
+After SelectKBest,20
